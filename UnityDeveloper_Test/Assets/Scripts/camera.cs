@@ -10,6 +10,9 @@ public class camera : MonoBehaviour
     public float height = 2f;
     public float smoothSpeed = 10f;
     public Graviti_control gravitySystem;
+    public float sensitivity = 200f;
+    private float yaw = 0f;
+    private float pitch = 20f;
 
     public LayerMask collisionMask;
     // Start is called before the first frame update
@@ -27,36 +30,29 @@ public class camera : MonoBehaviour
     {
         if (target == null || gravitySystem == null) return;
 
-        Vector3 gravity = gravitySystem.GetCurrentGravity();
+        Vector3 gravityy = gravitySystem.GetCurrentGravity();
 
         // Use gravity-aware directions
         Vector3 forward = target.forward;
-        Vector3 up = -gravity;
+        Vector3 upp = -gravityy;
 
         // Desired position
-        Vector3 desiredPosition =
+        Vector3 desiredPositionn =
             target.position
             - forward * distance
-            + up * height;
+            + upp * height;
 
         // Collision check
         RaycastHit hit;
-        if (Physics.Linecast(target.position, desiredPosition, out hit, collisionMask))
+        if (Physics.Linecast(target.position, desiredPositionn, out hit, collisionMask))
         {
-            desiredPosition = hit.point + hit.normal * 0.2f;
+            desiredPositionn = hit.point + hit.normal * 0.2f;
+
         }
-
-        // Smooth position
-        transform.position = Vector3.Lerp(
-            transform.position,
-            desiredPosition,
-            Time.deltaTime * smoothSpeed
-        );
-
         // 🔥 KEY FIX: Gravity-based rotation
         Quaternion targetRotation = Quaternion.LookRotation(
             target.position - transform.position,
-            up
+            upp
         );
 
         transform.rotation = Quaternion.Slerp(
@@ -64,6 +60,24 @@ public class camera : MonoBehaviour
             targetRotation,
             Time.deltaTime * smoothSpeed
         );
+        // Smooth position
+        transform.position = Vector3.Lerp(
+            transform.position,
+            desiredPositionn,
+            Time.deltaTime * smoothSpeed
+        );
+        // Smooth position
+        transform.position = Vector3.Lerp(
+            transform.position,
+            desiredPositionn,
+            Time.deltaTime * smoothSpeed
+        );
+
+
+
+
+
+
     }
 }
 

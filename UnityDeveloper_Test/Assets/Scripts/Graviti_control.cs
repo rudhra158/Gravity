@@ -1,6 +1,7 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class Graviti_control : MonoBehaviour
 {
@@ -79,9 +80,9 @@ public class Graviti_control : MonoBehaviour
             upToggle = !upToggle;
 
             if (upToggle)
-                selectedGravity = Vector3.forward;
+                selectedGravity = transform.forward;
             else
-                selectedGravity = Vector3.up;
+                selectedGravity = transform.up;
 
             pressed = true;
         }
@@ -89,19 +90,19 @@ public class Graviti_control : MonoBehaviour
         {
             downToggle = !downToggle;
             if (downToggle)
-                selectedGravity = Vector3.back;
+                selectedGravity = -transform.forward;
             else
-                selectedGravity = Vector3.down;
+                selectedGravity = -transform.up;
             pressed = true;
         }
         if (Input.GetKeyDown(KeyCode.LeftArrow))
         {
-            selectedGravity = Vector3.right;
+            selectedGravity = -transform.right;
             pressed = true;
         }
         if (Input.GetKeyDown(KeyCode.RightArrow))
         {
-            selectedGravity = Vector3.left;
+            selectedGravity = transform.right;
             pressed = true;
         }
         
@@ -199,18 +200,37 @@ public class Graviti_control : MonoBehaviour
         Vector3 move =
             (transform.forward * v + transform.right * h) * moveSpeed;
 
-        rb.MovePosition(rb.position + move * Time.deltaTime);
+        
 
-        if(move!= Vector3.zero)
+        if (move != Vector3.zero)
         {
             animator.SetBool("ismoving", true);
             Quaternion torotation = Quaternion.LookRotation(move, Vector3.up);
 
             transform.rotation = Quaternion.RotateTowards(transform.rotation, torotation, rotation_speed * Time.deltaTime);
+
         }
         else
         {
             animator.SetBool("ismoving", false);
+        }
+
+        if (move.magnitude > 0.1f)
+        {
+            // MOVE
+            rb.MovePosition(rb.position + move * moveSpeed * Time.deltaTime);
+
+            // ROTATE TOWARD MOVEMENT (GRAVITY AWARE)
+            Quaternion targetRotation = Quaternion.LookRotation(
+                move,
+                -currentGravity
+            );
+
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                targetRotation,
+                Time.deltaTime * 5f
+            );
         }
     }
 
@@ -227,6 +247,7 @@ public class Graviti_control : MonoBehaviour
     {
         return currentGravity;
     }
+
 
 
 }
